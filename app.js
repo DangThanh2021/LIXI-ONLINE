@@ -15,7 +15,9 @@
     var game = LX.games.filter(function (g) { return g.id === id; })[0];
     document.querySelectorAll('.nav a').forEach(function (a) {
       var href = a.getAttribute('href').slice(1);
-      a.classList.toggle('on', href === id || (href === 'trang-chu' && (game || id === 'trang-chu')));
+      var on = href === id || (href === 'trang-chu' && (game || id === 'trang-chu'));
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.querySelectorAll('.overlay').forEach(function (o) { o.remove(); });
     app.replaceChildren();
@@ -88,7 +90,7 @@
         h('p', { class: 'game-short' }, g.short),
         h('div', { class: 'hang-mo' },
           h('details', null, h('summary', null, 'Luật chơi'), h('ul', null, g.rules.map(function (r) { return h('li', null, r); }))),
-          g.settings ? h('details', null, h('summary', null, 'Tuỳ chỉnh trò này'), g.settings(newRound)) : null)),
+          g.settings ? h('details', null, h('summary', null, 'Tuỳ chỉnh'), g.settings(newRound)) : null)),
       body));
     draw();
   }
@@ -137,7 +139,7 @@
     var plist = h('div', { class: 'ds-sua' });
     function drawPlayers() {
       plist.replaceChildren.apply(plist, c.players.map(function (p, i) {
-        return h('div', { class: 'hang-sua' },
+        return h('div', { class: 'hang-sua hang-nguoi' },
           h('input', { id: 'nguoi-' + i, type: 'text', maxlength: '24', 'aria-label': 'Tên người chơi ' + (i + 1), value: p.name, onchange: function (e) {
             var v = e.target.value.trim();
             if (v && !c.players.some(function (q, j) { return j !== i && q.name === v; })) { p.name = v; changed(); }
@@ -206,6 +208,27 @@
             LX.cfg = { players: LX.clone(LX.DEFAULT_PLAYERS), tiers: LX.clone(LX.DEFAULT_TIERS), kidFloor: 20000, sample: true, mod: {} };
             LX.states = {}; LX.save(); route(); LX.toast('Đã khôi phục cài đặt mặc định');
           }))))));
+  }
+
+  /* Chiều cao đầu trang cho thanh "Đến lượt" dính ngay bên dưới */
+  var top = document.querySelector('.top');
+  function setTopH() { if (top) document.documentElement.style.setProperty('--top-h', top.offsetHeight + 'px'); }
+  window.addEventListener('resize', setTopH);
+  setTopH();
+
+  /* Nút toàn màn hình cho TV, ẩn nếu trình duyệt không hỗ trợ */
+  var fs = document.getElementById('toan-man');
+  if (fs && document.fullscreenEnabled) {
+    fs.hidden = false;
+    fs.addEventListener('click', function () {
+      var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(function () { LX.toast('Trình duyệt không cho mở toàn màn hình'); });
+    });
+    document.addEventListener('fullscreenchange', function () {
+      var on = !!document.fullscreenElement;
+      fs.setAttribute('aria-label', on ? 'Thoát toàn màn hình' : 'Toàn màn hình');
+      fs.title = on ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+    });
   }
 
   window.addEventListener('hashchange', route);

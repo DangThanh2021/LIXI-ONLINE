@@ -6,7 +6,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Pattaya&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Pattaya&display=swap">
 <style>
 /* Bố cục: nền sơn mài đỏ thẫm, giấy điều cho phần đọc, phong bao và triện vàng làm điểm nhấn.
    Máy tính: thanh điều hướng trên cùng. Điện thoại: thanh tab cố định dưới đáy, hộp thoại trượt lên từ dưới.
@@ -151,7 +151,21 @@ a { color: var(--vang-nhat); }
 
 .luoi-the { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 1000px) { .luoi-the { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .luoi-the { grid-template-columns: minmax(0, 1fr); gap: 12px; } .quat { display: none; } .hero { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .luoi-the { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .quat { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 4px 20px; }
+  .hero h1 { font-size: 40px; }
+  .hero p.dan { font-size: 15px; }
+  .nguoi-choi .chip-ten { display: none; }
+}
+.nut-icon {
+  flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+  background: transparent; color: var(--vang-nhat); border: 1px solid var(--vien);
+}
+.nut-icon:hover { background: rgba(243,194,79,.14); }
+.nut-icon svg { width: 20px; height: 20px; }
+.top-phai { display: flex; align-items: center; gap: 8px; }
 .the-tro {
   display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px;
   background: linear-gradient(180deg, var(--giay), #fbedcc); color: var(--muc); text-decoration: none;
@@ -211,7 +225,9 @@ textarea { width: 100%; resize: vertical; }
 .thanh-luot {
   display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; justify-content: space-between;
   margin-bottom: 16px; padding: 12px 16px; border-radius: 14px;
-  background: linear-gradient(90deg, rgba(51,6,10,.75), rgba(51,6,10,.35)); border: 1px solid var(--vien);
+  background: linear-gradient(90deg, var(--son-sau), #4a0a0f); border: 1px solid var(--vien);
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--top-h, 60px) + 8px); z-index: 15;
+  box-shadow: 0 8px 18px rgba(0,0,0,.3);
 }
 .luot { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .luot-nhan { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--vang); font-weight: 700; }
@@ -409,7 +425,12 @@ table.bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .muc-cd { display: grid; gap: 12px; background: var(--mo); border: 1px solid var(--vien); border-radius: 16px; padding: 18px; }
 .muc-cd h2 { font-size: 19px; font-weight: 800; color: var(--vang-nhat); }
 .hang-sua { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
-.hang-sua input[type=text] { flex: 1 1 160px; }
+.hang-sua input[type=text] { flex: 1 1 140px; min-width: 0; }
+.hang-nguoi { flex-wrap: nowrap; }
+.hang-nguoi input[type=text] { width: 0; }
+.cai-dat, .muc-cd { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.hang-nguoi .chk { flex: none; }
+.hang-nguoi .btn { flex: none; }
 .hang-sua input[type=number] { width: 130px; }
 .ds-sua { display: grid; gap: 10px; }
 @media (max-width: 560px) {
@@ -425,11 +446,14 @@ table.bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 <header class="top">
   <div class="top-in">
     <a class="brand" href="#trang-chu"><span class="trien" aria-hidden="true">Lộc</span><span class="brand-chu"><b>Lì xì đầu năm</b><span>Tết Đinh Mùi 2027</span></span></a>
-    <nav class="nav" aria-label="Điều hướng chính">
-      <a href="#trang-chu">Trò chơi</a>
-      <a href="#bang-loc">Bảng lộc</a>
-      <a href="#cai-dat">Cài đặt</a>
-    </nav>
+    <div class="top-phai">
+      <nav class="nav" aria-label="Điều hướng chính">
+        <a href="#trang-chu">Trò chơi</a>
+        <a href="#bang-loc">Bảng lộc</a>
+        <a href="#cai-dat">Cài đặt</a>
+      </nav>
+      <button class="nut-icon" id="toan-man" type="button" aria-label="Toàn màn hình" title="Toàn màn hình" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
   </div>
 </header>
 <main id="app"></main>

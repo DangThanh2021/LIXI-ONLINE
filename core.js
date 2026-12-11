@@ -145,8 +145,18 @@
       h('div', { class: 'tien-lon' }, LX.fmt(o.amount)),
       o.text ? h('p', { class: 'reveal-text' }, o.text) : null);
     LX.confetti(1150);
+    try { if (navigator.vibrate) navigator.vibrate([30, 60, 30, 60, 120]); } catch (e) { /* bỏ qua */ }
     return LX.modal({ title: o.title || 'Mở bao lì xì', body: body, actions: [{ label: o.button || 'Nhận lộc', kind: 'primary' }], onClose: o.onClose });
   };
+
+  /* Giữ màn hình sáng trong lúc chơi (điện thoại, TV); trình duyệt từ chối thì bỏ qua */
+  function keepAwake() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    if (LX._wl && !LX._wl.released) return;
+    navigator.wakeLock.request('screen').then(function (l) { LX._wl = l; }).catch(function () { /* bỏ qua */ });
+  }
+  document.addEventListener('pointerdown', keepAwake, { passive: true });
+  document.addEventListener('visibilitychange', keepAwake);
 
   LX.confirmBtn = function (label, confirmLabel, onConfirm, cls) {
     var armed = false, t;
