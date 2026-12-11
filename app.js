@@ -5,7 +5,7 @@
   var app = document.getElementById('app');
   var cleanup = null;
 
-  var SEALS = { 'boc-bao': 'Bốc', 'cuop-li-xi': 'Cướp', 'vong-quay': 'Quay', 'cao-the': 'Cào', 'hai-loc': 'Hái', 'do-vui': 'Đố', 'doan-uoc': 'Đoán', 'nang-ly': 'Nâng', 'dua-ngua': 'Đua', 'phong-bao': 'Bao' };
+  var SEALS = { 'cuop-li-xi': 'Cướp', 'vong-quay': 'Quay', 'cao-the': 'Cào', 'hai-loc': 'Hái', 'do-vui': 'Đố', 'doan-uoc': 'Đoán', 'nang-ly': 'Nâng', 'dua-ngua': 'Đua', 'phong-bao': 'Bao', 'tri-tue': 'Trí', 'tai-xiu': 'Xỉu' };
   var lastGame = null; // trò vừa chơi, để bộ bài đánh dấu khi quay về
 
   function runCleanup() { if (cleanup) { try { cleanup(); } catch (e) { /* bỏ qua */ } cleanup = null; } }
@@ -25,6 +25,7 @@
     if (game) { lastGame = game.id; renderGame(game); }
     else if (id === 'bang-loc') renderLedger();
     else if (id === 'cai-dat') renderSettings();
+    else if (LX.pages && LX.pages[id]) cleanup = LX.pages[id](app) || null;
     else renderHome();
     window.scrollTo(0, 0);
   }
