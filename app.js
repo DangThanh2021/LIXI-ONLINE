@@ -5,7 +5,7 @@
   var app = document.getElementById('app');
   var cleanup = null;
 
-  var SEALS = { 'boc-bao': 'Bốc', 'cuop-li-xi': 'Cướp', 'vong-quay': 'Quay', 'cao-the': 'Cào', 'hai-loc': 'Hái', 'do-vui': 'Đố', 'doan-uoc': 'Đoán' };
+  var SEALS = { 'boc-bao': 'Bốc', 'cuop-li-xi': 'Cướp', 'vong-quay': 'Quay', 'cao-the': 'Cào', 'hai-loc': 'Hái', 'do-vui': 'Đố', 'doan-uoc': 'Đoán', 'nang-ly': 'Nâng' };
 
   function runCleanup() { if (cleanup) { try { cleanup(); } catch (e) { /* bỏ qua */ } cleanup = null; } }
 
@@ -44,7 +44,7 @@
         h('div', { class: 'hero-chu' },
           h('p', { class: 'eyebrow' }, 'Tết Đinh Mùi 2027'),
           h('h1', null, 'Lì xì vui cho cả nhà'),
-          h('p', { class: 'dan' }, 'Bảy trò chơi dùng chung danh sách người chơi, mệnh giá và Bảng lộc. Chiếu lên TV hoặc cầm điện thoại, một người làm nhà cái bấm cho cả nhà xem.'),
+          h('p', { class: 'dan' }, 'Các trò chơi dùng chung danh sách người chơi, mệnh giá và Bảng lộc. Chiếu lên TV hoặc cầm điện thoại, một người làm nhà cái bấm cho cả nhà xem.'),
           h('div', { class: 'so-lieu' },
             h('div', null, h('b', null, LX.games.length), h('span', null, 'Trò chơi')),
             h('div', null, h('b', null, LX.players().length), h('span', null, 'Người chơi')),
@@ -64,6 +64,7 @@
             h('li', null, 'Khởi động với ', link(byId['do-vui']), '.'),
             h('li', null, 'Cao trào với ', link(byId['cuop-li-xi']), ' hoặc ', link(byId['vong-quay']), '.'),
             h('li', null, 'Cho trẻ con ', link(byId['cao-the']), ' hoặc ', link(byId['hai-loc']), '.'),
+            h('li', null, 'Bàn người lớn chơi ', link(byId['nang-ly']), '.'),
             h('li', null, 'Kết bằng ', link(byId['doan-uoc']), ', rồi mở ', h('a', { href: '#bang-loc' }, 'Bảng lộc'), '.'))))));
     function link(g) { return g ? h('a', { href: '#' + g.id }, g.name) : ''; }
   }

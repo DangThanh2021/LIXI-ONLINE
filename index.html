@@ -179,9 +179,37 @@ a { color: var(--vang-nhat); }
 .the-tag { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .the-tag span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--giay-dam); padding: 3px 8px; border-radius: 6px; }
 .the-tag .di { margin-left: auto; background: none; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--son); padding: 0; }
-.the-goi-y { background: var(--mo); border: 1px dashed var(--vang); border-radius: 16px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.the-goi-y { grid-column: 1 / -1; background: var(--mo); border: 1px dashed var(--vang); border-radius: 16px; padding: 18px; display: grid; gap: 10px; align-content: start; }
 .the-goi-y h2 { font-family: var(--font-hien); font-weight: 400; font-size: 26px; color: var(--vang); }
-.the-goi-y ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+.the-goi-y ol { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 6px 28px; font-size: 15px; }
+
+/* ---------- Nâng ly ---------- */
+.la-bai {
+  position: relative; width: min(100%, 380px); aspect-ratio: 5 / 7; border-radius: 20px; padding: 28px 26px;
+  background: linear-gradient(180deg, var(--giay), #fbedcc); color: var(--muc); display: grid; place-items: center;
+  box-shadow: 0 0 0 3px var(--vang), 0 0 0 9px var(--giay), 0 0 0 10px var(--vang-dam), 0 20px 40px rgba(0,0,0,.45);
+  animation: lat .45s ease-out;
+}
+.la-text { font-size: clamp(20px, 5.4vw, 27px); font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; }
+.la-goc { position: absolute; top: 14px; left: 16px; font-family: var(--font-hien); font-size: 20px; color: var(--son); }
+.la-goc.duoi { top: auto; left: auto; bottom: 14px; right: 16px; rotate: 180deg; }
+.la-ca-ban, .la-loc { background: linear-gradient(180deg, var(--vang-nhat), var(--vang)); }
+.la-luat { background: linear-gradient(180deg, #fff, var(--giay-dam)); }
+.la-luat .la-text { color: var(--son); }
+.la-nghi { background: linear-gradient(180deg, #eef6ef, #d8ecdc); }
+.la-nghi .la-goc { color: var(--la); }
+@keyframes lat { from { transform: perspective(800px) rotateY(80deg); opacity: .3; } to { transform: none; opacity: 1; } }
+@media (max-width: 600px) { .la-bai { aspect-ratio: auto; min-height: 240px; padding: 44px 22px; } }
+.the-ruou { rotate: -3deg; }
+.luat-dang { width: min(100%, 380px); display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--vang); color: var(--son-sau); font-size: 15px; }
+.luat-dang b { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.khung-the .the-thu-thach { width: min(100%, 460px); }
+.ds-chen li { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+.vach-chen { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(243,194,79,.18); overflow: hidden; }
+.vach-chen i { display: block; height: 100%; background: var(--vang); }
+.ds-chen li.dang .vach-chen { background: rgba(51,6,10,.2); }
+.ds-chen li.dang .vach-chen i { background: var(--son); }
+.canh-bao { font-size: 13px; font-weight: 700; color: var(--vang-nhat); border-top: 1px solid var(--vien); padding-top: 10px; }
 @media (max-width: 600px) {
   .the-tro { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; row-gap: 6px; padding: 14px; }
   .the-tro .trien { grid-row: 1 / span 2; width: 48px; height: 48px; font-size: 19px; align-self: start; }
@@ -473,4 +501,5 @@ table.bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 <script src="games/hai-loc.js" charset="utf-8"></script>
 <script src="games/do-vui.js" charset="utf-8"></script>
 <script src="games/doan-uoc.js" charset="utf-8"></script>
+<script src="games/nang-ly.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>
