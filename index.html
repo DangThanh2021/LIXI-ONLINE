@@ -202,6 +202,9 @@ a { color: var(--vang-nhat); }
 @media (max-width: 600px) { .la-bai { aspect-ratio: auto; min-height: 240px; padding: 44px 22px; } }
 .the-ruou { rotate: -3deg; }
 .luat-dang { width: min(100%, 380px); display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--vang); color: var(--son-sau); font-size: 15px; }
+.chon-doi-tuong { display: grid; gap: 8px; margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; background: var(--mo); border: 1px solid var(--vien); }
+.chon-doi-tuong .chips { gap: 6px; }
+@media (max-width: 600px) { .chon-doi-tuong .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .chon-doi-tuong .chip { flex: none; } }
 .luat-dang b { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
 .khung-the .the-thu-thach { width: min(100%, 460px); }
 .ds-chen li { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
@@ -501,5 +504,6 @@ table.bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 <script src="games/hai-loc.js" charset="utf-8"></script>
 <script src="games/do-vui.js" charset="utf-8"></script>
 <script src="games/doan-uoc.js" charset="utf-8"></script>
+<script src="games/nang-ly-bo-bai.js" charset="utf-8"></script>
 <script src="games/nang-ly.js" charset="utf-8"></script>
 <script src="app.js" charset="utf-8"></script>
