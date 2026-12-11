@@ -231,4 +231,109 @@
       })(start);
     }, delay || 0);
   };
+
+  /* Ô chọn tự vẽ thay cho <select> mặc định của trình duyệt.
+     Giữ <select> gốc (ẩn) để giá trị và sự kiện change chạy như cũ. */
+  var openChon = null;
+  LX.upgradeSelect = function (sel) {
+    if (sel._chon || !sel.parentNode) return;
+    sel._chon = true;
+    var wrap = h('div', { class: 'chon' });
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('chon-goc');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+
+    var text = h('span', { class: 'chon-chu' });
+    var btn = h('button', { type: 'button', class: 'chon-nut', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' },
+      text, h('span', { class: 'chon-mui', 'aria-hidden': 'true' }));
+    var list = h('ul', { class: 'chon-ds', role: 'listbox', hidden: true });
+    wrap.append(btn, list);
+    if (sel.id) {
+      btn.id = sel.id + '-chon';
+      list.id = sel.id + '-ds';
+      btn.setAttribute('aria-controls', list.id);
+      var lb = document.querySelector('label[for="' + sel.id + '"]');
+      if (lb) { lb.htmlFor = btn.id; if (!lb.id) lb.id = sel.id + '-nhan'; list.setAttribute('aria-labelledby', lb.id); }
+    }
+    if (sel.getAttribute('aria-label')) { btn.setAttribute('aria-label', sel.getAttribute('aria-label')); list.setAttribute('aria-label', sel.getAttribute('aria-label')); }
+
+    var active = 0;
+    function sync() {
+      var o = sel.options[sel.selectedIndex];
+      text.textContent = o ? o.textContent : '';
+      btn.disabled = sel.disabled;
+      wrap.classList.toggle('tat', sel.disabled);
+      wrap.classList.toggle('trong', !sel.value);
+    }
+    function build() {
+      list.replaceChildren.apply(list, Array.prototype.map.call(sel.options, function (o, k) {
+        var on = k === sel.selectedIndex;
+        return h('li', { role: 'option', id: (list.id || 'chon') + '-' + k, 'aria-selected': String(on), class: on ? 'on' : '',
+          onpointerdown: function (e) { e.preventDefault(); },
+          onclick: function () { pick(k); } }, h('span', null, o.textContent));
+      }));
+    }
+    function mark() {
+      Array.prototype.forEach.call(list.children, function (li, k) { li.classList.toggle('active', k === active); });
+      var li = list.children[active];
+      if (li) { li.scrollIntoView({ block: 'nearest' }); btn.setAttribute('aria-activedescendant', li.id); }
+    }
+    function place() {
+      var r = btn.getBoundingClientRect();
+      var need = Math.min(280, list.scrollHeight + 12);
+      var below = window.innerHeight - r.bottom - 80;
+      wrap.classList.toggle('len', below < need && r.top > below);
+    }
+    function open() {
+      if (sel.disabled) return;
+      if (openChon && openChon !== close) openChon();
+      build(); list.hidden = false; wrap.classList.add('mo');
+      btn.setAttribute('aria-expanded', 'true');
+      active = Math.max(0, sel.selectedIndex); place(); mark();
+      document.addEventListener('pointerdown', outside, true);
+      openChon = close;
+    }
+    function close() {
+      if (list.hidden) return;
+      list.hidden = true; wrap.classList.remove('mo', 'len');
+      btn.setAttribute('aria-expanded', 'false'); btn.removeAttribute('aria-activedescendant');
+      document.removeEventListener('pointerdown', outside, true);
+      if (openChon === close) openChon = null;
+    }
+    function outside(e) { if (!wrap.contains(e.target)) close(); }
+    function pick(k) {
+      if (k !== sel.selectedIndex) { sel.selectedIndex = k; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      sync(); close(); btn.focus();
+    }
+    btn.addEventListener('click', function () { if (list.hidden) open(); else close(); });
+    btn.addEventListener('keydown', function (e) {
+      var n = sel.options.length;
+      if (list.hidden) {
+        if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); open(); }
+        return;
+      }
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(n - 1, active + 1); mark(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); mark(); }
+      else if (e.key === 'Home') { e.preventDefault(); active = 0; mark(); }
+      else if (e.key === 'End') { e.preventDefault(); active = n - 1; mark(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(active); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') close();
+    });
+    sel.addEventListener('change', sync);
+    sync();
+  };
+
+  /* Tự nâng cấp mọi <select> có sẵn và được thêm sau này */
+  function upgradeIn(node) {
+    if (node.nodeType !== 1) return;
+    if (node.tagName === 'SELECT') LX.upgradeSelect(node);
+    else if (node.querySelectorAll) Array.prototype.forEach.call(node.querySelectorAll('select'), LX.upgradeSelect);
+  }
+  upgradeIn(document.body);
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, upgradeIn); });
+  }).observe(document.body, { childList: true, subtree: true });
 })();
