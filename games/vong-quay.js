@@ -37,7 +37,7 @@
     return best;
   }
 
-  function init() { return { segs: buildSegments(), rot: 0, turn: 0, double: false, sub: null, last: null }; }
+  function init() { return { segs: buildSegments(), order: LX.seatOrder(), rot: 0, turn: 0, double: false, sub: null, last: null }; }
 
   function drawWheel(cv, segs, rot) {
     var size = cv.clientWidth; if (!size) return;
@@ -89,7 +89,8 @@
 
   function render(el, s, redraw) {
     var P = LX.players(), raf = null, spinning = false;
-    var spinner = s.sub != null ? s.sub : s.turn % P.length;
+    if (!s.order || s.order.length !== P.length) s.order = LX.seatOrder();
+    var spinner = s.sub != null ? s.sub : s.order[s.turn % P.length];
     var cv = h('canvas', { class: 'banh-xe', role: 'img', 'aria-label': 'Vòng quay lì xì có ' + s.segs.length + ' ô' });
     var btn = h('button', { class: 'btn primary lon', onclick: spin }, 'Quay');
     var counts = {};

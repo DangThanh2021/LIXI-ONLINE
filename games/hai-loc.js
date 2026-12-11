@@ -57,7 +57,7 @@
     kinds = LX.shuffle(kinds);
     var ws = LX.shuffle(WISHES);
     return {
-      turn: 0,
+      turn: 0, order: LX.seatOrder(),
       locs: pts.map(function (p, i) {
         var k = kinds[i];
         return {
@@ -98,6 +98,8 @@
 
   function render(el, s, redraw) {
     var P = LX.players();
+    if (!s.order || s.order.length !== P.length) s.order = LX.seatOrder();
+    var curP = s.order[s.turn % P.length];
     var left = s.locs.filter(function (l) { return !l.picked; });
     var jackpotLeft = left.some(function (l) { return l.kind === 'docdac'; });
     var c = cfg();
@@ -105,7 +107,7 @@
 
     el.append(
       h('div', { class: 'thanh-luot' },
-        left.length ? LX.turnBar(s.turn % P.length, 'Đến lượt hái') : h('div', { class: 'luot' }, h('strong', { class: 'luot-ten' }, 'Cây đã hết lộc')),
+        left.length ? LX.turnBar(curP, 'Đến lượt hái') : h('div', { class: 'luot' }, h('strong', { class: 'luot-ten' }, 'Cây đã hết lộc')),
         h('span', { class: 'nho' }, 'Còn ' + left.length + '/' + s.locs.length + ' bao trên cây · ' + (jackpotLeft ? 'Độc đắc vẫn còn trên cây' : 'Độc đắc đã có người hái'))),
       h('div', { class: 'cay-cuon' }, h('div', { class: 'cay' }, drawTree(c.tree), s.locs.map(function (l) {
         return h('button', {
@@ -133,7 +135,7 @@
       var m = LX.modal({
         title: 'Lộc số ' + l.no,
         body: h('div', { class: 'the-thu-thach' }, h('p', null, 'Ai hái lộc này?'),
-          LX.playerChips(function (p) { m.close(); afterPick(l, p); }, { selected: s.turn % P.length })),
+          LX.playerChips(function (p) { m.close(); afterPick(l, p); }, { selected: curP })),
         actions: [{ label: 'Huỷ' }]
       });
     }

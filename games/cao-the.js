@@ -25,7 +25,8 @@
 
   function init() {
     var P = LX.players(), c = cfg(), order = [];
-    for (var r = 0; r < c.perPlayer; r++) order = order.concat(LX.shuffle(P.map(function (_, i) { return i; })));
+    var seat = LX.seatOrder();
+    for (var r = 0; r < c.perPlayer; r++) order = order.concat(seat);
     return { order: order, pos: 0, card: null, results: [], serial: 1 + LX.rint(900) };
   }
 

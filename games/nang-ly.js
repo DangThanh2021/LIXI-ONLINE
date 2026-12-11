@@ -26,7 +26,7 @@
 
   function init() {
     var aud = cfg().aud;
-    return { aud: aud, deck: shuffled(aud), pos: 0, turn: 0, order: LX.shuffle(players()), chen: {}, rule: null, cur: null };
+    return { aud: aud, deck: shuffled(aud), pos: 0, turn: 0, order: LX.seatOrder(players()), chen: {}, rule: null, cur: null };
   }
 
   function render(el, s, redraw) {

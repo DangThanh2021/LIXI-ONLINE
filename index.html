@@ -462,6 +462,12 @@ table.bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .cai-dat, .muc-cd { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .hang-nguoi .chk { flex: none; }
 .hang-nguoi .btn { flex: none; }
+.so-ghe { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--vang); color: var(--son-sau); font-variant-numeric: tabular-nums; }
+.nut-doi { flex: none; display: inline-flex; gap: 4px; }
+.nut-icon.nho { width: 34px; height: 38px; border-radius: 10px; font-size: 12px; color: var(--vang-nhat); }
+.nut-icon:disabled { opacity: .3; cursor: not-allowed; }
+.nut-icon.xoa { font-size: 14px; }
+@media (max-width: 420px) { .hang-nguoi { gap: 6px; } .hang-nguoi .chk { font-size: 13px; gap: 4px; } }
 .hang-sua input[type=number] { width: 130px; }
 .ds-sua { display: grid; gap: 10px; }
 @media (max-width: 560px) {

@@ -5,7 +5,7 @@
 
   function init() {
     var P = LX.players();
-    var order = LX.shuffle(P.map(function (_, i) { return i; }));
+    var order = LX.seatOrder();
     var envs = P.map(function (_, i) { return { id: i, amount: LX.drawAmount(), open: false, holder: null, steals: 0 }; });
     return { envs: envs, order: order, pos: 1, cur: order[0], noBack: null, done: false, awarded: false, log: [], hist: [] };
   }

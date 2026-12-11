@@ -61,6 +61,21 @@
     return pl && pl.kid ? Math.max(amount, Number(LX.cfg.kidFloor) || 0) : amount;
   };
 
+  /* Thứ tự lượt: theo chỗ ngồi (thứ tự danh sách trong Cài đặt) hoặc ngẫu nhiên.
+     list: các chỉ số người chơi cần xếp (mặc định tất cả), giữ nguyên thứ tự chỗ ngồi. */
+  LX.ORDER_MODES = {
+    'cho-ngoi': 'Theo chỗ ngồi, bắt đầu từ người đầu danh sách',
+    'cho-ngoi-ngau-nhien': 'Theo chỗ ngồi, người bắt đầu ngẫu nhiên',
+    'ngau-nhien': 'Ngẫu nhiên hoàn toàn'
+  };
+  LX.seatOrder = function (list) {
+    var idx = (list || LX.players().map(function (_, i) { return i; })).slice().sort(function (a, b) { return a - b; });
+    var mode = LX.cfg.turnOrder || 'cho-ngoi';
+    if (mode === 'ngau-nhien') return LX.shuffle(idx);
+    var start = mode === 'cho-ngoi-ngau-nhien' && idx.length ? LX.rint(idx.length) : 0;
+    return idx.slice(start).concat(idx.slice(0, start));
+  };
+
   /* Bảng lộc: lưu theo tên để không lệch khi sửa danh sách */
   LX.award = function (p, amount, gameId, note) {
     LX.ledger.push({ name: LX.name(p), amount: amount, game: gameId, note: note || '', at: Date.now() });

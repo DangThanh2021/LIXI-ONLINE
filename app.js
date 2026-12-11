@@ -140,7 +140,15 @@
     var plist = h('div', { class: 'ds-sua' });
     function drawPlayers() {
       plist.replaceChildren.apply(plist, c.players.map(function (p, i) {
+        var move = function (d) {
+          var j = i + d; if (j < 0 || j >= c.players.length) return;
+          var t = c.players[i]; c.players[i] = c.players[j]; c.players[j] = t;
+          changed(); drawPlayers();
+          var btn = plist.querySelector('[data-move="' + j + ':' + d + '"]') || plist.querySelector('#nguoi-' + j);
+          if (btn) btn.focus();
+        };
         return h('div', { class: 'hang-sua hang-nguoi' },
+          h('span', { class: 'so-ghe', title: 'Vị trí ' + (i + 1) }, i + 1),
           h('input', { id: 'nguoi-' + i, type: 'text', maxlength: '24', 'aria-label': 'Tên người chơi ' + (i + 1), value: p.name, onchange: function (e) {
             var v = e.target.value.trim();
             if (v && !c.players.some(function (q, j) { return j !== i && q.name === v; })) { p.name = v; changed(); }
@@ -148,10 +156,16 @@
             e.target.value = p.name;
           } }),
           h('label', { class: 'chk' }, h('input', { id: 'tre-' + i, type: 'checkbox', checked: !!p.kid, onchange: function (e) { p.kid = e.target.checked; changed(); } }), 'Trẻ em'),
-          h('button', { class: 'btn ghost nho-btn', onclick: function () { c.players.splice(i, 1); changed(); drawPlayers(); } }, 'Xoá'));
+          h('span', { class: 'nut-doi' },
+            h('button', { class: 'nut-icon nho', type: 'button', 'data-move': i + ':-1', disabled: i === 0, 'aria-label': 'Đưa ' + p.name + ' lên trước', onclick: function () { move(-1); } }, '▲'),
+            h('button', { class: 'nut-icon nho', type: 'button', 'data-move': i + ':1', disabled: i === c.players.length - 1, 'aria-label': 'Đưa ' + p.name + ' xuống sau', onclick: function () { move(1); } }, '▼')),
+          h('button', { class: 'nut-icon nho xoa', type: 'button', 'aria-label': 'Xoá ' + p.name, title: 'Xoá', onclick: function () { c.players.splice(i, 1); changed(); drawPlayers(); } }, '✕'));
       }));
     }
     drawPlayers();
+    var orderSel = h('select', { id: 'thu-tu-luot', value: c.turnOrder || 'cho-ngoi', onchange: function (e) { c.turnOrder = e.target.value; changed(); LX.states = {}; LX.save(); LX.toast('Đã đổi thứ tự lượt, các ván sẽ bắt đầu lại'); } },
+      Object.keys(LX.ORDER_MODES).map(function (k) { return h('option', { value: k }, LX.ORDER_MODES[k]); }));
+    var reverseBtn = h('button', { class: 'btn ghost nho-btn', type: 'button', onclick: function () { c.players.reverse(); changed(); drawPlayers(); LX.toast('Đã đảo chiều thứ tự ngồi'); } }, 'Đảo chiều');
     var newName = h('input', { id: 'nguoi-moi', type: 'text', maxlength: '24', placeholder: 'Tên người chơi mới', 'aria-label': 'Tên người chơi mới' });
     var addForm = h('form', { class: 'hang-sua', onsubmit: function (e) {
       e.preventDefault();
@@ -191,8 +205,9 @@
       h('div', { class: 'cai-dat' },
         h('section', { class: 'muc-cd' },
           h('h2', null, 'Người chơi'),
-          h('p', { class: 'nho' }, 'Đánh dấu “Trẻ em” để áp dụng mức sàn. Đổi danh sách sẽ bắt đầu lại các ván đang chơi, Bảng lộc vẫn giữ.'),
-          plist, addForm),
+          h('p', { class: 'nho' }, 'Xếp theo thứ tự mọi người đang ngồi quanh bàn bằng nút ▲ ▼; các trò sẽ lần lượt theo thứ tự này. Đánh dấu “Trẻ em” để áp dụng mức sàn. Đổi danh sách sẽ bắt đầu lại các ván đang chơi, Bảng lộc vẫn giữ.'),
+          plist, addForm,
+          h('div', { class: 'hang-sua' }, h('label', { for: 'thu-tu-luot', class: 'nho' }, 'Thứ tự lượt'), orderSel, reverseBtn)),
         h('section', { class: 'muc-cd' },
           h('h2', null, 'Mệnh giá và tỉ lệ'),
           h('p', { class: 'nho' }, 'Tỉ lệ càng cao thì bao mệnh giá đó càng dễ ra. Vòng quay chia số ô theo tỉ lệ này. Độc đắc là mệnh giá cao nhất.'),

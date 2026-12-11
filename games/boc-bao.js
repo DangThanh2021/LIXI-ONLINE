@@ -36,7 +36,7 @@
     var chs = LX.shuffle(c.challenges);
     var envs = [];
     for (var i = 0; i < n; i++) envs.push({ id: i, amount: LX.drawAmount(), challenge: chs[i % chs.length], open: false, owner: null, shown: 0 });
-    return { envs: envs, turn: 0, swapped: {}, order: LX.shuffle(LX.players().map(function (_, i) { return i; })) };
+    return { envs: envs, turn: 0, swapped: {}, order: LX.seatOrder() };
   }
 
   function render(el, s, redraw) {
