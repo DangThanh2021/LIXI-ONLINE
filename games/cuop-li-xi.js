@@ -65,6 +65,7 @@
     function boc(e) {
       snapshot(s);
       var p = s.cur;
+      if (LX.fixedMoney(p)) e.amount = LX.fixedMoney(p);
       e.open = true; e.holder = p;
       s.log.push(LX.name(p) + ' bốc được ' + LX.fmt(e.amount));
       s.noBack = null;

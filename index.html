@@ -467,6 +467,13 @@ table.bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
 .nut-icon.nho { width: 34px; height: 38px; border-radius: 10px; font-size: 12px; color: var(--vang-nhat); }
 .nut-icon:disabled { opacity: .3; cursor: not-allowed; }
 .nut-icon.xoa { font-size: 14px; }
+.nang-cao summary { font-size: 19px; font-weight: 800; color: var(--vang-nhat); }
+.nang-cao[open] summary { margin-bottom: 4px; }
+details.muc-cd { padding: 18px; }
+.hang-co-dinh { padding-bottom: 10px; border-bottom: 1px solid rgba(243,194,79,.15); }
+.ten-co-dinh { flex: 1 1 120px; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.hang-co-dinh input[type=number] { width: 130px; }
+@media (max-width: 560px) { .hang-co-dinh { display: grid; grid-template-columns: 26px minmax(0, 1fr); } .hang-co-dinh .so-ghe { grid-row: span 5; } .hang-co-dinh label { margin-top: 2px; } .hang-sua.hang-co-dinh input[type=number], .hang-sua.hang-co-dinh select { width: 100%; flex: none; } }
 @media (max-width: 420px) { .hang-nguoi { gap: 6px; } .hang-nguoi .chk { font-size: 13px; gap: 4px; } }
 .hang-sua input[type=number] { width: 130px; }
 .ds-sua { display: grid; gap: 10px; }

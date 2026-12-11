@@ -122,6 +122,13 @@
       if (spinning) return;
       spinning = true; btn.disabled = true;
       var n = s.segs.length, a = TAU / n, i = LX.rint(n);
+      var fx = LX.fixedMoney(spinner);
+      if (fx) {
+        var money = [], exact = [];
+        s.segs.forEach(function (g, k) { if (g.type === 'tien') { money.push(k); if (g.amount === fx) exact.push(k); } });
+        var pool = exact.length ? exact : money;
+        if (pool.length) i = pool[LX.rint(pool.length)];
+      }
       var from = s.rot, base = from + 6 * TAU;
       var target = -i * a + (Math.random() - 0.5) * a * 0.6;
       var to = base + (((target - base) % TAU) + TAU) % TAU;

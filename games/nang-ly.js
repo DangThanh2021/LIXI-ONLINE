@@ -101,7 +101,7 @@
           if (single) picked = k >= 0 ? [] : [i];
           else if (k >= 0) picked.splice(k, 1); else picked.push(i);
           chips(list, single); syncBtn();
-        } }, LX.name(i));
+        } }, LX.name(i) + (LX.fixedDrink(i) ? ' · ' + numVi(LX.fixedDrink(i)) + ' ' + unit(s) : ''));
       }));
     }
     function syncBtn() { confirm.disabled = !picked.length && cur.t !== 'uong' && cur.t !== 'ca-ban'; }
@@ -163,7 +163,7 @@
       if (s.cur && s.cur.withA && ok(s.cur.A) && list.indexOf(s.cur.A) < 0) list = list.concat([s.cur.A]);
       list.forEach(function (i) {
         if (!ok(i)) return;
-        var v = Math.round((chen(i) + amt) * 2) / 2;
+        var v = Math.round((chen(i) + (LX.fixedDrink(i) || amt)) * 2) / 2;
         s.chen[i] = c.cap > 0 ? Math.min(c.cap, v) : v;
       });
       var capped = list.filter(full);

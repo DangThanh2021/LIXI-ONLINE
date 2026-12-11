@@ -79,7 +79,7 @@
             e.open = true; e.owner = p; e.shown = amt; s.turn++;
             LX.award(p, amt, ID, e.challenge);
             LX.save(); redraw();
-            LX.reveal({ player: p, amount: amt, text: amt > e.amount ? 'Đã nâng lên mức sàn cho trẻ em.' : null });
+            LX.reveal({ player: p, amount: amt, text: amt > e.amount && !LX.fixedMoney(p) ? 'Đã nâng lên mức sàn cho trẻ em.' : null });
           } }
         ]
       });

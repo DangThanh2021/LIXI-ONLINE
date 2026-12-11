@@ -123,8 +123,8 @@
       h('div', { class: 'hang-nut' }, s.awarded
         ? h('p', { class: 'dap-an' }, 'Đã trao lộc và ghi vào Bảng lộc.')
         : h('button', { class: 'btn primary', style: { background: 'var(--son)', color: 'var(--vang-nhat)', borderColor: 'var(--son)' }, onclick: function () {
-            winners.forEach(function (i) { LX.award(i, LX.maxTier(), ID, 'Đoán giỏi nhất'); });
-            hiders.forEach(function (i) { LX.award(i, LX.secondTier(), ID, 'Giấu giỏi nhất'); });
+            winners.forEach(function (i) { LX.award(i, LX.withFloor(i, LX.maxTier()), ID, 'Đoán giỏi nhất'); });
+            hiders.forEach(function (i) { LX.award(i, LX.withFloor(i, LX.secondTier()), ID, 'Giấu giỏi nhất'); });
             s.awarded = true; LX.save(); LX.confetti(); redraw();
           } }, 'Trao lộc')));
     el.append(h('div', { class: 'hai-cot' }, card, scoreBoard(s)));

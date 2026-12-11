@@ -56,7 +56,12 @@
   LX.minTier = function () { var t = LX.tiers(); return t.length ? t[0].amount : 0; };
   LX.maxTier = function () { var t = LX.tiers(); return t.length ? t[t.length - 1].amount : 0; };
   LX.secondTier = function () { var t = LX.tiers(); return t.length > 1 ? t[t.length - 2].amount : LX.maxTier(); };
+  /* Cài đặt nâng cao: tiền cố định mỗi lần nhận, số chén cố định mỗi lần uống (0 = theo trò chơi) */
+  LX.fixedMoney = function (p) { var pl = LX.cfg.players[p]; return pl && pl.fixMoney > 0 ? Number(pl.fixMoney) : 0; };
+  LX.fixedDrink = function (p) { var pl = LX.cfg.players[p]; return pl && pl.fixDrink > 0 ? Number(pl.fixDrink) : 0; };
   LX.withFloor = function (p, amount) {
+    var fixed = LX.fixedMoney(p);
+    if (fixed) return fixed;
     var pl = LX.cfg.players[p];
     return pl && pl.kid ? Math.max(amount, Number(LX.cfg.kidFloor) || 0) : amount;
   };

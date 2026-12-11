@@ -12,8 +12,8 @@
     return String(n);
   }
 
-  function makeCard(no) {
-    var win = LX.drawAmount();
+  function makeCard(no, p) {
+    var win = LX.fixedMoney(p) || LX.drawAmount();
     var pool = [];
     LX.tiers().forEach(function (t) { if (t.amount !== win) pool.push(t.amount, t.amount); });
     pool = LX.shuffle(pool);
@@ -76,7 +76,7 @@
       el.append(head, h('div', { class: 'hai-cot' },
         h('div', { class: 'phat-the' },
           h('div', { class: 'the-up', 'aria-hidden': 'true' }, h('span', null, 'Thẻ cào'), h('b', null, 'Lì xì')),
-          h('button', { class: 'btn primary lon', onclick: function () { s.card = makeCard(s.serial + s.pos); LX.save(); redraw(); } }, 'Phát thẻ cho ' + LX.name(cur))),
+          h('button', { class: 'btn primary lon', onclick: function () { s.card = makeCard(s.serial + s.pos, cur); LX.save(); redraw(); } }, 'Phát thẻ cho ' + LX.name(cur))),
         resultList));
       return;
     }

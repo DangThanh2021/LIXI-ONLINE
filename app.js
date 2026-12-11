@@ -200,6 +200,44 @@
     }
     drawTiers();
 
+    /* Cài đặt nâng cao: cố định tiền nhận và số chén uống cho từng người */
+    function advancedSection() {
+      var DRINKS = [0, 0.5, 1, 1.5, 2, 3];
+      var box = h('div', { class: 'ds-sua' });
+      var count = h('span', { class: 'nho' });
+      function drawCount() {
+        var n = c.players.filter(function (p) { return p.fixMoney > 0 || p.fixDrink > 0; }).length;
+        count.textContent = n ? 'Đang cố định ' + n + ' người.' : 'Chưa cố định ai.';
+      }
+      function drawAdv() {
+        box.replaceChildren.apply(box, c.players.map(function (p, i) {
+          return h('div', { class: 'hang-sua hang-co-dinh' },
+            h('span', { class: 'so-ghe' }, i + 1),
+            h('span', { class: 'ten-co-dinh' }, p.name),
+            h('label', { class: 'nho', for: 'co-dinh-tien-' + i }, 'Tiền mỗi lần'),
+            h('input', { id: 'co-dinh-tien-' + i, type: 'number', min: '0', step: '1000', placeholder: 'Ngẫu nhiên', value: p.fixMoney > 0 ? String(p.fixMoney) : '', onchange: function (e) {
+              var v = Math.max(0, parseInt(e.target.value, 10) || 0);
+              if (v) p.fixMoney = v; else delete p.fixMoney;
+              e.target.value = v ? String(v) : ''; changed(); drawCount();
+            } }),
+            h('label', { class: 'nho', for: 'co-dinh-uong-' + i }, 'Uống mỗi lần'),
+            h('select', { id: 'co-dinh-uong-' + i, value: String(p.fixDrink || 0), onchange: function (e) {
+              var v = Number(e.target.value); if (v) p.fixDrink = v; else delete p.fixDrink; changed(); drawCount();
+            } }, DRINKS.map(function (d) { return h('option', { value: String(d) }, d ? d.toLocaleString('vi-VN') + ' chén' : 'Theo lá bài'); })));
+        }));
+        drawCount();
+      }
+      drawAdv();
+      return h('details', { class: 'muc-cd nang-cao' },
+        h('summary', null, 'Cài đặt nâng cao'),
+        h('p', { class: 'nho' }, 'Cố định số tiền một người nhận mỗi lần trúng lộc ở mọi trò, và số chén người đó uống mỗi lần bị gọi ở trò Nâng ly. Bỏ trống hoặc chọn “Theo lá bài” để chơi bình thường. Người đã cố định tiền không áp dụng mức sàn trẻ em; mức tối đa số chén vẫn áp dụng.'),
+        box,
+        h('div', { class: 'hang-nut' }, count, LX.confirmBtn('Bỏ cố định tất cả', 'Bấm lần nữa để bỏ', function () {
+          c.players.forEach(function (p) { delete p.fixMoney; delete p.fixDrink; });
+          changed(); drawAdv(); LX.toast('Đã bỏ cố định cho tất cả');
+        })));
+    }
+
     app.append(h('div', { class: 'wrap' },
       h('div', { class: 'game-head' }, h('h1', { class: 'game-title' }, 'Cài đặt')),
       h('div', { class: 'cai-dat' },
@@ -218,6 +256,7 @@
           h('h2', null, 'Mức sàn cho trẻ em'),
           h('p', { class: 'nho' }, 'Trẻ em rút trúng bao thấp hơn mức này thì được nâng lên bằng mức sàn (áp dụng cho bốc bao, vòng quay, hái lộc, đố vui).'),
           h('div', { class: 'hang-sua' }, h('input', { id: 'muc-san', type: 'number', min: '0', step: '1000', value: String(c.kidFloor || 0), onchange: function (e) { c.kidFloor = Math.max(0, parseInt(e.target.value, 10) || 0); changed(); } }))),
+        advancedSection(),
         h('section', { class: 'muc-cd' },
           h('h2', null, 'Khôi phục'),
           h('div', { class: 'hang-nut' }, LX.confirmBtn('Khôi phục mặc định', 'Bấm lần nữa để khôi phục', function () {
