@@ -368,6 +368,21 @@ textarea { width: 100%; resize: vertical; }
 .luot-nhan { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--vang); font-weight: 700; }
 .luot-ten { font-size: clamp(22px, 4vw, 32px); font-weight: 800; color: var(--vang-nhat); }
 
+/* ---------- Đua ngựa ---------- */
+.duong-dua { display: grid; gap: 6px; padding: 12px; border-radius: 14px; background: #2f5a2a; border: 2px solid var(--kim); box-shadow: inset 0 0 0 4px #24451f; }
+.lan { display: grid; grid-template-columns: minmax(56px, 22%) 1fr; align-items: center; gap: 8px; }
+.lan-ten { font-weight: 700; font-size: 14px; color: var(--vang-nhat); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lan-chay { position: relative; height: 44px; border-radius: 8px; background: #8a5a2b; }
+.lan-chay::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 8px; background: repeating-linear-gradient(180deg, #fff 0 6px, #222 6px 12px); }
+.ngua { position: absolute; top: 50%; left: calc(var(--x, 0) * (100% - 40px)); translate: 0 -50%; display: grid; place-items: center; width: 40px; height: 40px; }
+.ngua i { font-style: normal; font-size: 32px; line-height: 1; transform: scaleX(-1); }
+.ngua b { position: absolute; left: -2px; top: -2px; min-width: 18px; height: 18px; border-radius: 9px; font-size: 11px; display: grid; place-items: center; background: var(--son); color: var(--vang-nhat); box-shadow: 0 0 0 1px var(--kim); }
+.dang-dua .ngua i { animation: phi .22s ease-in-out infinite alternate; }
+.ngua.ve-nhat i { filter: drop-shadow(0 0 6px var(--vang)); }
+@keyframes phi { to { translate: 0 -4px; rotate: -6deg; } }
+.dua-nut { justify-content: center; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .dang-dua .ngua i { animation: none; } }
+
 /* ---------- Phong bao ---------- */
 .luoi-bao { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px; }
 @media (max-width: 600px) { .luoi-bao { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; } }
@@ -700,6 +715,37 @@ details.muc-cd { padding: 18px; }
 .dang-mo-man .la-tro, .dang-mo-man .canh-vao { animation-play-state: paused; }
 @media (max-width: 600px) { .den-long { width: 34px; } .den-long i { height: 42px; } .den-long.l1 { left: 8%; } .den-long.l2 { right: 8%; } }
 @media (prefers-reduced-motion: reduce) { .man-mo { display: none; } }
+
+/* ---------- Gieo quẻ ---------- */
+.gieo-que {
+  position: fixed; z-index: 40; right: max(14px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 84px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; justify-items: center; gap: 2px;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.45));
+}
+.gieo-que img { display: block; width: 100%; height: auto; transform-origin: 50% 85%; animation: que-nghi 4s ease-in-out infinite; }
+.gieo-que span {
+  font-family: var(--font-trang); font-weight: 700; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--vang-nhat);
+  padding: 4px 9px; border-radius: 999px; background: var(--son-sau); box-shadow: inset 0 0 0 1px var(--kim);
+}
+.gieo-que:hover img { animation-duration: 1.6s; }
+.gieo-que:focus-visible { outline: 3px solid var(--vang-nhat); outline-offset: 4px; border-radius: 12px; }
+.gieo-que.dang-lac img { animation: que-lac .16s ease-in-out infinite; }
+@media (max-width: 700px) { .gieo-que { width: 64px; bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom, 0px)); } .gieo-que span { font-size: 12px; padding: 3px 7px; } }
+@keyframes que-nghi { 0%, 60%, 100% { rotate: 0deg; } 66% { rotate: -9deg; } 74% { rotate: 8deg; } 82% { rotate: -6deg; } 90% { rotate: 4deg; } }
+@keyframes que-lac { 0%, 100% { rotate: -14deg; translate: -3px 0; } 50% { rotate: 14deg; translate: 3px -4px; } }
+.que { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.que-the {
+  display: grid; justify-items: center; align-content: start; gap: 2px; width: 62px; height: 150px; padding-top: 14px; border-radius: 30px 30px 6px 6px;
+  background: linear-gradient(180deg, #d81b2a, #9e0f1b); color: var(--vang-nhat); box-shadow: inset 0 0 0 2px var(--kim), 0 8px 18px rgba(0,0,0,.3);
+  animation: que-rut .6s cubic-bezier(.2,1.4,.4,1) both;
+}
+.que-the b { font-family: var(--font-trang); font-size: 15px; }
+.que-the span { font-family: var(--font-trang); font-weight: 700; font-size: 30px; line-height: 1; }
+.que-hang { font-weight: 800; font-size: 20px; color: var(--son); letter-spacing: .08em; text-transform: uppercase; animation: hien .4s .35s both; }
+.que-tho { font-family: var(--font-trang); font-style: italic; font-size: 19px; line-height: 1.45; max-width: 32ch; animation: hien .4s .5s both; }
+.que-giai { font-weight: 600; max-width: 36ch; animation: hien .4s .65s both; }
+@keyframes que-rut { from { opacity: 0; transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) { .gieo-que img, .gieo-que.dang-lac img, .que-the { animation: none; } }
 </style>
 
 <div class="man-mo" id="man-mo" aria-hidden="true">
@@ -821,7 +867,9 @@ details.muc-cd { padding: 18px; }
 <script src="./games/doan-uoc.js" charset="utf-8"></script>
 <script src="./games/nang-ly-bo-bai.js" charset="utf-8"></script>
 <script src="./games/nang-ly.js" charset="utf-8"></script>
+<script src="./games/dua-ngua.js" charset="utf-8"></script>
 <script src="./app.js" charset="utf-8"></script>
+<script src="./gieo-que.js" charset="utf-8"></script>
 
 </body>
 </html>
