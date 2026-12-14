@@ -86,7 +86,7 @@
       nutTung.textContent = 'Tụng kinh (tự gõ)';
     }
     function phim(e) {
-      if (e.code !== 'Space' || e.repeat || /INPUT|TEXTAREA|BUTTON/.test(document.activeElement && document.activeElement.tagName)) return;
+      if (e.code !== 'Space' || e.repeat || document.querySelector('.ph') || /INPUT|TEXTAREA|BUTTON/.test(document.activeElement && document.activeElement.tagName)) return;
       e.preventDefault(); go();
     }
 
@@ -103,8 +103,8 @@
           cong = 0; try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
           dem.textContent = '0'; LX.toast('Đã hoàn công đức về 0. Tu lại từ đầu nhé');
         }))));
-    addEventListener('keydown', phim);
-    return function () { dungTung(); removeEventListener('keydown', phim); };
+    addEventListener('keydown', phim); addEventListener('lx-phao-hoa', dungTung);
+    return function () { dungTung(); removeEventListener('keydown', phim); removeEventListener('lx-phao-hoa', dungTung); };
   }
 
   (LX.pages = LX.pages || {})['di-chua'] = page;

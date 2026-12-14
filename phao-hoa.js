@@ -12,7 +12,8 @@
   function moMan() {
     if (dangMo) return;
     dangMo = true;
-    var dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0;
+    dispatchEvent(new Event('lx-phao-hoa')); // báo các trang khác (vd. chùa đang tụng kinh) dừng lại
+    var dpr = Math.min(1.5, window.devicePixelRatio || 1), W = 0, H = 0;
     var cv = h('canvas', { class: 'ph-canvas', 'aria-hidden': 'true' });
     var chu = h('div', { class: 'ph-chu', 'aria-live': 'polite' });
     var nutDem = h('button', { class: 'btn ghost', type: 'button', onclick: function () { demNguoc(); } }, 'Đếm ngược lại');
@@ -64,7 +65,7 @@
     /* ---------- Hạt và tên lửa ---------- */
     function hat(x, y, vx, vy, mau, o) {
       o = o || {};
-      if (parts.length > 4000) return;
+      if (parts.length > 2500) return;
       var life = o.life || rand(1.2, 1.9);
       parts.push({ x: x, y: y, vx: vx, vy: vy, mau: mau, life: life, max: life, size: o.size || rand(2, 3.2),
         drag: o.drag || 0.975, g: o.g != null ? o.g : 90, nhay: o.nhay, tx: o.tx, ty: o.ty, sang: o.sang });
@@ -116,14 +117,18 @@
     // Các hạt bay tụ lại thành chữ (lấy mẫu điểm ảnh của chữ vẽ trên canvas phụ)
     function chuHat(text) {
       var fs = Math.min(W * 0.26, H * 0.32, 280), c = document.createElement('canvas'), k = c.getContext('2d'), buoc = Math.max(4, Math.round(fs / 42));
-      c.width = W; c.height = H;
-      k.font = '900 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle';
-      k.fillText(text, W / 2, H * 0.3);
-      var px = k.getImageData(0, 0, W, H).data, cx = W / 2, cy = H * 0.3;
-      for (var y = 0; y < H; y += buoc) for (var x = 0; x < W; x += buoc) {
-        if (px[(y * W + x) * 4 + 3] > 128) {
+      var font = '900 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif', cx = W / 2, cy = H * 0.3;
+      k.font = font;
+      // Chỉ vẽ và đọc khung quanh chữ, không đọc cả màn hình
+      var bw = Math.ceil(k.measureText(text).width + fs * 0.2), bh = Math.ceil(fs * 1.4), x0 = cx - bw / 2, y0 = cy - bh / 2;
+      c.width = bw; c.height = bh;
+      k.font = font; k.textAlign = 'center'; k.textBaseline = 'middle';
+      k.fillText(text, bw / 2, bh / 2);
+      var px = k.getImageData(0, 0, bw, bh).data;
+      for (var y = 0; y < bh; y += buoc) for (var x = 0; x < bw; x += buoc) {
+        if (px[(y * bw + x) * 4 + 3] > 128) {
           var a = rand(0, TAU), v = rand(50, 400);
-          hat(cx, cy, Math.cos(a) * v, Math.sin(a) * v, Math.random() < 0.5 ? '#ffd54f' : '#ff5a4a', { tx: x + rand(-2, 2), ty: y + rand(-2, 2), life: rand(4.5, 5.5), g: 0, size: rand(2, 3), nhay: Math.random() < 0.25 });
+          hat(cx, cy, Math.cos(a) * v, Math.sin(a) * v, Math.random() < 0.5 ? '#ffd54f' : '#ff5a4a', { tx: x0 + x + rand(-2, 2), ty: y0 + y + rand(-2, 2), life: rand(4.5, 5.5), g: 0, size: rand(2, 3), nhay: Math.random() < 0.25 });
         }
       }
       tiengNo(true); tiengLachTach();
@@ -145,7 +150,8 @@
       }
       for (var j = parts.length - 1; j >= 0; j--) {
         var p = parts[j]; p.life -= dt;
-        if (p.life <= 0) { parts.splice(j, 1); continue; }
+        // Xoá bằng cách đưa phần tử cuối (đã xử lý ở frame này) vào chỗ trống; chế độ 'lighter' không phụ thuộc thứ tự vẽ
+        if (p.life <= 0) { parts[j] = parts[parts.length - 1]; parts.pop(); continue; }
         if (p.tx != null && p.life > 1.2) {
           var f = Math.min(1, dt * 3.2); p.x += (p.tx - p.x) * f; p.y += (p.ty - p.y) * f;
           if (p.life < 1.3) { p.vx = rand(-20, 20); p.vy = rand(0, 30); p.g = 60; }
