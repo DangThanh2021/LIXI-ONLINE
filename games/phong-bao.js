@@ -73,7 +73,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Phong bao may mắn', minPlayers: 1,
+    id: ID, seal: 'Bao', cat: 'li-xi', name: 'Phong bao may mắn', minPlayers: 1,
     short: '18 phong bao úp, bao thì có lì xì, bao thì là nhiệm vụ. Bốc trúng gì làm nấy.',
     tags: ['Cả nhà', 'May rủi'],
     rules: [

@@ -131,7 +131,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Ai viết điều ước này?', minPlayers: 3,
+    id: ID, seal: 'Đoán', cat: 'tiec', name: 'Ai viết điều ước này?', minPlayers: 3,
     short: 'Mỗi người viết bí mật một điều ước năm mới, cả nhà đoán ai viết. Đoán giỏi nhất nhận bao độc đắc.',
     tags: ['Kết buổi', 'Nhẹ nhàng'],
     rules: [

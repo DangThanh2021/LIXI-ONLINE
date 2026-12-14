@@ -190,7 +190,7 @@
 
   var total = BO.thuTu.reduce(function (n, k) { return n + BO.bo[k].cards.length; }, 0);
   LX.register({
-    id: ID, name: 'Nâng ly đầu xuân', minPlayers: 2,
+    id: ID, seal: 'Nâng', cat: 'tiec', name: 'Nâng ly đầu xuân', minPlayers: 2,
     short: 'Trò rút lá cho bàn tiệc, chọn bộ bài theo đối tượng: người yêu, người thân, bạn bè, bạn nhậu, đồng nghiệp. Có giới hạn số chén mỗi người.',
     tags: ['Người lớn', total + ' lá bài'],
     rules: [

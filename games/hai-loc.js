@@ -179,7 +179,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Hái lộc đầu xuân', minPlayers: 1,
+    id: ID, seal: 'Hái', cat: 'li-xi', name: 'Hái lộc đầu xuân', minPlayers: 1,
     short: 'Bao lì xì treo trên cây mai. Hái một bao để nhận câu chúc và lộc, có bao độc đắc và bao kèm thử thách.',
     tags: ['Trẻ em thích', 'Treo bao thật được'],
     rules: [

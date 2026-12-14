@@ -151,7 +151,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Cào thẻ lì xì', minPlayers: 1,
+    id: ID, seal: 'Cào', cat: 'li-xi', name: 'Cào thẻ lì xì', minPlayers: 1,
     short: 'Mỗi người một thẻ cào 9 ô. Cào lớp nhũ vàng, tìm 3 ô giống nhau để nhận đúng số tiền đó.',
     tags: ['Điện thoại', 'Hồi hộp'],
     rules: [

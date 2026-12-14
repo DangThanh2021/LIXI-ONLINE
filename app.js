@@ -5,8 +5,10 @@
   var app = document.getElementById('app');
   var cleanup = null;
 
-  var SEALS = { 'cuop-li-xi': 'Cướp', 'vong-quay': 'Quay', 'cao-the': 'Cào', 'hai-loc': 'Hái', 'do-vui': 'Đố', 'doan-uoc': 'Đoán', 'nang-ly': 'Nâng', 'dua-ngua': 'Đua', 'phong-bao': 'Bao', 'tri-tue': 'Trí', 'tai-xiu': 'Xỉu' };
   var lastGame = null; // trò vừa chơi, để bộ bài đánh dấu khi quay về
+  var homeCat = 'tat-ca'; // danh mục đang lọc ở trang chủ, giữ khi quay về
+  function seal(g) { return g.seal || g.name.split(' ')[0]; }
+  function need(g) { return g.minPlayers != null ? g.minPlayers : 2; }
 
   function runCleanup() { if (cleanup) { try { cleanup(); } catch (e) { /* bỏ qua */ } cleanup = null; } }
 
@@ -22,6 +24,7 @@
     });
     document.querySelectorAll('.overlay').forEach(function (o) { o.remove(); });
     app.replaceChildren();
+    document.body.classList.toggle('dang-choi', !!game);
     if (game) { lastGame = game.id; renderGame(game); }
     else if (id === 'bang-loc') renderLedger();
     else if (id === 'cai-dat') renderSettings();
@@ -62,38 +65,80 @@
   function renderHome() {
     var byId = {}; LX.games.forEach(function (g) { byId[g.id] = g; });
     var total = LX.ledger.reduce(function (s, r) { return s + r.amount; }, 0);
+    var coNguoi = LX.players().length > 0;
+    var kho = h('section', { class: 'kho', id: 'kho-tro', 'aria-labelledby': 'kho-tieu-de' });
     app.append(h('div', { class: 'wrap' },
       h('section', { class: 'hero' },
-        h('p', { class: 'eyebrow' }, 'Bộ bài khai xuân'),
+        h('p', { class: 'eyebrow' }, 'Tết Game Center'),
         h('h1', null, 'Rút một lá, mở một cuộc vui'),
-        h('p', { class: 'dan' }, 'Mỗi lá bài là một trò chơi. Các trò dùng chung danh sách người chơi, mệnh giá và Bảng lộc. Chiếu lên TV hoặc cầm điện thoại, một người làm nhà cái bấm cho cả nhà xem.'),
+        h('p', { class: 'dan' }, LX.games.length + ' trò chơi cho cả nhà, nhóm bạn và đồng nghiệp. Các trò phát lì xì dùng chung danh sách người chơi, mệnh giá và Bảng lộc; trò xu ảo và trò vui không dính tiền thật.'),
+        h('div', { class: 'hang-nut hero-nut' },
+          h('a', { class: 'btn primary lon', href: '#kho-tro', onclick: function (e) { e.preventDefault(); kho.scrollIntoView({ behavior: LX.lowFx() ? 'auto' : 'smooth' }); } }, 'Khám phá trò chơi'),
+          LX.phaoHoa ? h('button', { class: 'btn ghost', type: 'button', onclick: function () { LX.phaoHoa(); } }, 'Bắn pháo hoa') : null),
         h('div', { class: 'so-lieu' },
           h('div', null, h('b', null, LX.games.length), h('span', null, 'Trò chơi')),
           h('div', null, h('b', null, LX.players().length), h('span', null, 'Người chơi')),
           h('div', null, h('b', null, LX.fmt(total)), h('span', null, 'Đã phát lộc'))),
         playersLine()),
-      LX.players().length ? deck() : playerEntry(),
-      LX.players().length ? h('div', { class: 'goi-y-khu' },
+      coNguoi ? null : playerEntry(),
+      featured(),
+      kho,
+      coNguoi ? h('div', { class: 'goi-y-khu' },
         h('section', { class: 'the-goi-y' },
           h('h2', null, 'Gợi ý buổi tối 45 phút'),
           h('ol', null,
-            h('li', null, 'Khởi động với ', link(byId['do-vui']), '.'),
+            h('li', null, 'Khởi động với ', link(byId['do-vui-tn']), ' hoặc ', link(byId['do-vui']), '.'),
             h('li', null, 'Cao trào với ', link(byId['cuop-li-xi']), ' hoặc ', link(byId['vong-quay']), '.'),
-            h('li', null, 'Cho trẻ con ', link(byId['cao-the']), ' hoặc ', link(byId['hai-loc']), '.'),
-            h('li', null, 'Bàn người lớn chơi ', link(byId['nang-ly']), '.'),
+            h('li', null, 'Cho trẻ con ', link(byId['cao-the']), ', ', link(byId['nhanh-tay']), ' hoặc ', link(byId['hai-loc']), '.'),
+            h('li', null, 'Bàn người lớn chơi ', link(byId['nang-ly']), ' hoặc ', link(byId['bau-cua']), '.'),
             h('li', null, 'Kết bằng ', link(byId['doan-uoc']), ', rồi mở ', h('a', { href: '#bang-loc' }, 'Bảng lộc'), '.')))) : null));
+    fillKho(kho);
     function link(g) { return g ? h('a', { href: '#' + g.id }, g.name) : ''; }
+  }
+
+  // Trò nổi bật: các trò khai báo featured: true
+  function featured() {
+    var list = LX.games.filter(function (g) { return g.featured; });
+    if (!list.length) return null;
+    return h('section', { class: 'noi-bat', 'aria-labelledby': 'noi-bat-tieu-de' },
+      h('h2', { class: 'h-muc', id: 'noi-bat-tieu-de' }, 'Nổi bật'),
+      h('div', { class: 'noi-bat-ds' }, list.map(function (g) {
+        return h('a', { class: 'nb-the', href: '#' + g.id },
+          h('span', { class: 'la-an', 'aria-hidden': 'true' }, seal(g)),
+          h('span', { class: 'nb-chu' }, h('small', null, LX.CATS[g.cat] || 'Khác'), h('b', null, g.name), h('span', null, g.short)),
+          h('span', { class: 'nb-vao', 'aria-hidden': 'true' }, 'Chơi ngay'));
+      })));
+  }
+
+  // Kho trò chơi: chip lọc theo danh mục, lọc bằng ẩn hiện để không vẽ lại cả bộ bài
+  function fillKho(kho) {
+    var grid = deck();
+    var cats = Object.keys(LX.CATS).filter(function (k) { return LX.games.some(function (g) { return g.cat === k; }); });
+    if (cats.indexOf(homeCat) < 0) homeCat = 'tat-ca';
+    var chips = h('div', { class: 'chips loc-loai', role: 'group', 'aria-label': 'Lọc theo danh mục' },
+      ['tat-ca'].concat(cats).map(function (k) {
+        var n = k === 'tat-ca' ? LX.games.length : LX.games.filter(function (g) { return g.cat === k; }).length;
+        return h('button', { class: 'chip', type: 'button', 'data-cat': k, onclick: function () { homeCat = k; apply(); } },
+          k === 'tat-ca' ? 'Tất cả' : LX.CATS[k], h('span', { class: 'chip-so' }, n));
+      }));
+    function apply() {
+      chips.querySelectorAll('.chip').forEach(function (c) { var on = c.getAttribute('data-cat') === homeCat; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+      grid.querySelectorAll('.la-tro').forEach(function (c) { c.hidden = homeCat !== 'tat-ca' && c.getAttribute('data-cat') !== homeCat; });
+    }
+    kho.append(h('div', { class: 'kho-dau' }, h('h2', { class: 'h-muc', id: 'kho-tieu-de' }, 'Kho trò chơi'), chips), grid);
+    apply();
   }
 
   // Bộ bài chọn trò: bấm một lá thì lá lật đi, các lá khác lùi lại, rồi mới vào trò.
   function deck() {
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var reduce = LX.lowFx();
     var grid = h('div', { class: 'bo-bai' });
     LX.games.forEach(function (g, i) {
-      var seal = SEALS[g.id] || g.name.split(' ')[0];
+      var an = seal(g);
       var so = String(i + 1).padStart(2, '0');
       var vua = g.id === lastGame;
-      var card = h('a', { class: 'la-tro' + (vua ? ' vua-choi' : ''), href: '#' + g.id, 'aria-current': vua ? 'true' : null,
+      var thieu = LX.players().length < need(g);
+      var card = h('a', { class: 'la-tro' + (vua ? ' vua-choi' : ''), href: '#' + g.id, 'data-cat': g.cat || 'khac', 'aria-current': vua ? 'true' : null,
         onclick: function (e) {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
           e.preventDefault();
@@ -101,13 +146,15 @@
           grid.classList.add('da-chon'); card.classList.add('dang-chon');
           setTimeout(function () { location.hash = g.id; }, reduce ? 0 : 380);
         } },
-        h('span', { class: 'la-so', 'aria-hidden': 'true' }, h('b', null, so), seal),
-        h('span', { class: 'la-so duoi', 'aria-hidden': 'true' }, h('b', null, so), seal),
+        h('span', { class: 'la-so', 'aria-hidden': 'true' }, h('b', null, so), an),
+        h('span', { class: 'la-so duoi', 'aria-hidden': 'true' }, h('b', null, so), an),
         vua ? h('span', { class: 'la-vua' }, 'Vừa chơi') : null,
-        h('span', { class: 'la-an', 'aria-hidden': 'true' }, seal),
+        h('span', { class: 'la-an', 'aria-hidden': 'true' }, an),
+        h('span', { class: 'la-loai' }, LX.CATS[g.cat] || 'Khác'),
         h('h2', null, g.name),
         h('p', null, g.short),
-        h('span', { class: 'la-tag' }, g.tags.map(function (t) { return h('span', null, t); })),
+        h('span', { class: 'la-tag' }, g.tags.map(function (t) { return h('span', null, t); }),
+          thieu ? h('span', { class: 'thieu' }, 'Cần ' + need(g) + ' người') : null),
         h('span', { class: 'la-vao', 'aria-hidden': 'true' }, 'Vào chơi'));
       card.style.setProperty('--i', i);
       grid.append(card);
@@ -120,8 +167,9 @@
     function draw() {
       runCleanup();
       body.replaceChildren();
-      if (LX.players().length < (g.minPlayers || 2)) {
-        body.append(h('p', null, 'Trò này cần ít nhất ' + (g.minPlayers || 2) + ' người chơi. ', h('a', { href: LX.players().length ? '#cai-dat' : '#trang-chu' }, 'Thêm người chơi')));
+      if (LX.players().length < need(g)) {
+        body.append(h('div', { class: 'trong-tron' }, h('p', null, 'Trò này cần ít nhất ' + need(g) + ' người chơi, hiện có ' + LX.players().length + '.'),
+          h('a', { class: 'btn primary', href: LX.players().length ? '#cai-dat' : '#trang-chu' }, 'Thêm người chơi')));
         return;
       }
       var s = LX.state(g.id, g.init);
@@ -130,7 +178,7 @@
     function newRound() { LX.reset(g.id, g.init); draw(); }
     app.append(h('div', { class: 'wrap canh-vao' },
       h('div', { class: 'game-head' },
-        h('a', { class: 'back', href: '#trang-chu' }, '← Tất cả trò chơi'),
+        h('div', { class: 'game-tren' }, h('a', { class: 'back', href: '#trang-chu' }, '← Tất cả trò chơi'), g.cat ? h('span', { class: 'game-loai' }, LX.CATS[g.cat]) : null),
         h('div', { class: 'game-title-row' },
           h('h1', { class: 'game-title' }, g.name),
           LX.confirmBtn('Chơi ván mới', 'Bấm lần nữa để xoá ván đang chơi', function () { newRound(); LX.toast('Đã bắt đầu ván mới'); })),
@@ -304,10 +352,17 @@
           h('div', { class: 'hang-sua' }, h('input', { id: 'muc-san', type: 'number', min: '0', step: '1000', value: String(c.kidFloor || 0), onchange: function (e) { c.kidFloor = Math.max(0, parseInt(e.target.value, 10) || 0); changed(); } }))),
         advancedSection(),
         h('section', { class: 'muc-cd' },
+          h('h2', null, 'Hiệu ứng'),
+          h('p', { class: 'nho' }, 'Máy yếu hoặc chiếu lên TV cũ thì bật chế độ nhẹ: tắt cánh hoa rơi, pháo giấy, giảm hạt pháo hoa và rút ngắn chuyển động. Máy đã bật “giảm chuyển động” trong hệ điều hành thì tự áp dụng.'),
+          h('label', { class: 'chk' }, h('input', { id: 'hieu-ung-nhe', type: 'checkbox', checked: !!c.lowFx, onchange: function (e) {
+            if (e.target.checked) c.lowFx = true; else delete c.lowFx;
+            changed(); LX.applyFx(); LX.toast(e.target.checked ? 'Đã bật hiệu ứng nhẹ' : 'Đã bật lại hiệu ứng đầy đủ');
+          } }), 'Hiệu ứng nhẹ cho máy yếu')),
+        h('section', { class: 'muc-cd' },
           h('h2', null, 'Khôi phục'),
           h('div', { class: 'hang-nut' }, LX.confirmBtn('Khôi phục mặc định', 'Bấm lần nữa để khôi phục', function () {
             LX.cfg = { players: [], tiers: LX.clone(LX.DEFAULT_TIERS), kidFloor: 20000, mod: {} };
-            LX.states = {}; LX.save(); route(); LX.toast('Đã khôi phục cài đặt mặc định');
+            LX.states = {}; LX.save(); LX.applyFx(); route(); LX.toast('Đã khôi phục cài đặt mặc định');
           }))))));
   }
 

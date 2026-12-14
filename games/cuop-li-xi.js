@@ -88,7 +88,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Cướp lì xì', minPlayers: 3,
+    id: ID, seal: 'Cướp', cat: 'li-xi', name: 'Cướp lì xì', minPlayers: 3,
     short: 'Bốc bao kín hoặc cướp bao đã mở của người khác. Bao bị cướp hai lần thì khoá lại.',
     tags: ['Nhóm 6 người trở lên', 'Đấu trí'],
     rules: [

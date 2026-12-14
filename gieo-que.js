@@ -1,4 +1,4 @@
-/* Gieo quẻ đầu năm: nút ống quẻ nổi góc phải dưới, bấm để lắc rồi rút một quẻ ngẫu nhiên. */
+/* Gieo quẻ đầu năm: nút ống quẻ nổi góc phải dưới, bấm để lắc, một thẻ quẻ nhảy ra rồi mở thẻ giấy dó có lời giải. */
 (function () {
   'use strict';
   var h = LX.h;
@@ -40,31 +40,46 @@
   ];
 
   var nut = h('button', { class: 'gieo-que', type: 'button', title: 'Gieo quẻ đầu năm' },
+    h('i', { class: 'que-nhay', 'aria-hidden': 'true' }),
     h('img', { src: './assets/gieo_que.png', alt: '', width: 1241, height: 1268, decoding: 'async' }),
     h('span', null, 'Gieo quẻ'));
-  var dangGieo = false;
+  var dangGieo = false, hen = [];
 
+  // Lắc ống → một thẻ quẻ nhảy ra → thẻ giấy dó mở ra từ trên xuống, lời giải hiện sau cùng
   function gieo() {
     if (dangGieo) return;
     dangGieo = true;
+    var nhanh = LX.lowFx();
     nut.classList.add('dang-lac');
     try { if (navigator.vibrate) navigator.vibrate([40, 40, 40, 40, 40, 40, 80]); } catch (e) { /* bỏ qua */ }
-    setTimeout(function () {
-      nut.classList.remove('dang-lac');
-      dangGieo = false;
-      var so = LX.rint(QUE.length), q = QUE[so];
-      LX.modal({
-        title: 'Quẻ đầu năm',
-        body: h('div', { class: 'que' },
-          h('div', { class: 'que-the', 'aria-hidden': 'true' }, h('b', null, 'Quẻ'), h('span', null, so + 1)),
+    hen.push(setTimeout(function () {
+      nut.classList.remove('dang-lac'); nut.classList.add('ra-que');
+      hen.push(setTimeout(function () {
+        nut.classList.remove('ra-que');
+        dangGieo = false;
+        moQue(LX.rint(QUE.length));
+      }, nhanh ? 0 : 480));
+    }, nhanh ? 250 : 1400));
+  }
+
+  function moQue(so) {
+    var q = QUE[so];
+    LX.modal({
+      title: 'Quẻ đầu năm',
+      body: h('div', { class: 'que' + (LX.lowFx() ? ' nhanh' : '') },
+        h('div', { class: 'que-the', 'aria-hidden': 'true' }, h('b', null, 'Quẻ'), h('span', null, so + 1)),
+        h('div', { class: 'que-giay' },
+          h('span', { class: 'que-dau', 'aria-hidden': 'true' }, 'Xuân'),
+          h('p', { class: 'que-so' }, 'Quẻ số ' + (so + 1) + ' trên ' + QUE.length),
           h('p', { class: 'que-hang' }, q[0]),
           h('p', { class: 'que-tho' }, q[1]),
-          h('p', { class: 'que-giai' }, q[2])),
-        actions: [{ label: 'Đóng' }, { label: 'Gieo lại', kind: 'primary', onClick: function (m) { m.close(); gieo(); } }]
-      });
-    }, 1300);
+          h('div', { class: 'que-giai' }, h('b', null, 'Lời giải'), h('p', null, q[2])))),
+      actions: [{ label: 'Đóng' }, { label: 'Gieo lại', kind: 'primary', onClick: function (m) { m.close(); gieo(); } }]
+    });
   }
 
   nut.addEventListener('click', gieo);
+  // Đổi trang giữa lúc lắc: dừng hẹn giờ, không bật hộp quẻ chồng lên trang mới
+  addEventListener('hashchange', function () { hen.forEach(clearTimeout); hen = []; dangGieo = false; nut.classList.remove('dang-lac', 'ra-que'); });
   document.body.append(nut);
 })();
