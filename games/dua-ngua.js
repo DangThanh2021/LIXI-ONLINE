@@ -55,7 +55,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Đua ngựa năm mới', minPlayers: 2,
+    id: ID, seal: 'Đua', cat: 'li-xi', featured: true, name: 'Đua ngựa năm mới', minPlayers: 2,
     short: 'Mỗi người một con ngựa. Bấm xuất phát, ngựa nào về đích trước thì chủ được lì xì.',
     tags: ['Cả nhà', 'Hồi hộp'],
     rules: [

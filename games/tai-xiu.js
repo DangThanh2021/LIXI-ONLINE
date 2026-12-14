@@ -102,7 +102,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Tài xỉu', minPlayers: 1,
+    id: ID, seal: 'Xỉu', cat: 'xu-ao', name: 'Tài xỉu', minPlayers: 1,
     short: 'Đặt cửa Tài hay Xỉu bằng xu ảo, lắc ba hột xúc xắc. Chơi cho vui, không dính tiền thật.',
     tags: ['Người lớn', 'Xu ảo'],
     rules: [

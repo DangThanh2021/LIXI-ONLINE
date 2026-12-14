@@ -257,7 +257,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Vòng quay trí tuệ', minPlayers: 1,
+    id: ID, seal: 'Trí', cat: 'tri-tue', name: 'Vòng quay trí tuệ', minPlayers: 1,
     short: 'Bánh xe ba vòng: quay chọn người, quay chọn thử thách, trả lời đúng câu hỏi mới được quay vòng lì xì.',
     tags: ['Chiếu lên TV', 'Kiến thức'],
     rules: [

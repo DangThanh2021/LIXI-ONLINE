@@ -195,7 +195,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Vòng quay lì xì', minPlayers: 1,
+    id: ID, seal: 'Quay', cat: 'li-xi', featured: true, name: 'Vòng quay lì xì', minPlayers: 1,
     short: 'Mỗi người lần lượt quay. Ô tiền, ô nhân đôi, ô mất lượt, ô nhường lượt và ô chúc Tết.',
     tags: ['Chiếu lên TV', 'May rủi'],
     rules: [

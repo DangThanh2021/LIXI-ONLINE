@@ -1,4 +1,4 @@
-/* Lõi dùng chung cho 6 module trò chơi: cấu hình, rút tiền theo tỉ lệ, bảng lộc, hộp thoại, pháo giấy. */
+/* Lõi dùng chung cho các module trò chơi: cấu hình, rút tiền theo tỉ lệ, bảng lộc, hộp thoại, pháo giấy. */
 (function () {
   'use strict';
   var KEY = 'lixi-tet-v1';
@@ -29,6 +29,16 @@
     try { localStorage.setItem(KEY, JSON.stringify({ cfg: LX.cfg, ledger: LX.ledger, states: LX.states })); } catch (e) { /* bộ nhớ trình duyệt bị chặn: vẫn chơi bình thường */ }
   };
   LX.register = function (g) { LX.games.push(g); };
+  /* Danh mục trò chơi cho bộ lọc ở trang chủ; trò nào không khai báo cat thì vào "Khác" */
+  LX.CATS = { 'li-xi': 'Phát lì xì', 'tri-tue': 'Trí tuệ', 'doi-khang': 'Đối kháng & phản xạ', 'tiec': 'Tiệc & thử thách', 'xu-ao': 'Xu ảo' };
+
+  /* Chế độ hiệu ứng nhẹ: người dùng bật trong Cài đặt hoặc hệ điều hành yêu cầu giảm chuyển động */
+  LX.lowFx = function () {
+    if (LX.cfg.lowFx) return true;
+    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  };
+  LX.applyFx = function () { document.documentElement.classList.toggle('it-hieu-ung', !!LX.cfg.lowFx); };
+  LX.applyFx();
   LX.players = function () { return LX.cfg.players; };
   LX.name = function (i) { var p = LX.cfg.players[i]; return p ? p.name : '?'; };
   LX.fmt = function (n) { return Number(n || 0).toLocaleString('vi-VN') + ' ₫'; };
@@ -200,9 +210,17 @@
     }));
   };
 
+  /* Nhóm nút chọn một giá trị (segmented). opts: [[giá trị, nhãn], ...] */
+  LX.segmented = function (label, opts, cur, onPick) {
+    return h('div', { class: 'nhom-chon' }, h('span', { class: 'nho' }, label),
+      h('div', { class: 'chips', role: 'group', 'aria-label': label }, opts.map(function (o) {
+        return h('button', { class: 'chip' + (o[0] === cur ? ' on' : ''), type: 'button', 'aria-pressed': String(o[0] === cur), onclick: function () { onPick(o[0]); } }, o[1]);
+      })));
+  };
+
   /* Pháo giấy */
   LX.confetti = function (delay) {
-    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) { /* bỏ qua */ }
+    if (LX.lowFx()) return;
     var c = document.getElementById('confetti'); if (!c) return;
     setTimeout(function () {
       var dpr = window.devicePixelRatio || 1;

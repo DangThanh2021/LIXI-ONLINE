@@ -124,7 +124,7 @@
   }
 
   LX.register({
-    id: ID, name: 'Đố vui lì xì', minPlayers: 1,
+    id: ID, seal: 'Đố', cat: 'tri-tue', name: 'Đố vui lì xì', minPlayers: 1,
     short: 'Câu hỏi về phong tục Tết, đố mẹo và câu hỏi riêng về gia đình. Ai trả lời đúng trước được mở bao.',
     tags: ['Khởi động', 'Chia đội được'],
     rules: [

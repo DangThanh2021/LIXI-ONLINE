@@ -13,15 +13,18 @@
     if (dangMo) return;
     dangMo = true;
     dispatchEvent(new Event('lx-phao-hoa')); // báo các trang khác (vd. chùa đang tụng kinh) dừng lại
-    var dpr = Math.min(1.5, window.devicePixelRatio || 1), W = 0, H = 0;
+    // Hiệu ứng nhẹ: ít hạt, độ phân giải 1x, ít tên lửa; lấy theo Cài đặt, đổi được ngay trong màn
+    var nhe = LX.lowFx(), dpr = 1, W = 0, H = 0;
+    function capHat() { return nhe ? 900 : 2500; }
     var cv = h('canvas', { class: 'ph-canvas', 'aria-hidden': 'true' });
     var chu = h('div', { class: 'ph-chu', 'aria-live': 'polite' });
     var nutDem = h('button', { class: 'btn ghost', type: 'button', onclick: function () { demNguoc(); } }, 'Đếm ngược lại');
+    var nutNhe = h('button', { class: 'btn ghost', type: 'button', 'aria-pressed': String(nhe), onclick: function () { nhe = !nhe; nutNhe.setAttribute('aria-pressed', String(nhe)); nutNhe.textContent = nhe ? 'Hiệu ứng đầy đủ' : 'Hiệu ứng nhẹ'; doiCo(); } }, nhe ? 'Hiệu ứng đầy đủ' : 'Hiệu ứng nhẹ');
     var nutAm = h('button', { class: 'btn ghost', type: 'button', onclick: function () { tat = !tat; nutAm.textContent = tat ? 'Bật tiếng' : 'Tắt tiếng'; if (master) master.gain.value = tat ? 0 : 0.7; } }, 'Tắt tiếng');
     var ov = h('div', { class: 'ph', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Bắn pháo hoa đón Tết' },
       cv, chu,
       h('p', { class: 'ph-goi-y' }, 'Chạm vào bầu trời để tự bắn'),
-      h('div', { class: 'ph-nut' }, nutDem, nutAm, h('button', { class: 'btn primary', type: 'button', onclick: dong }, 'Đóng')));
+      h('div', { class: 'ph-nut' }, nutDem, nutNhe, nutAm, h('button', { class: 'btn primary', type: 'button', onclick: dong }, 'Đóng')));
     var ctx = cv.getContext('2d'), rockets = [], parts = [], hen = [], raf = 0, last = performance.now(), auto = 1.5, demDang = false;
 
     /* ---------- Âm thanh ---------- */
@@ -65,14 +68,15 @@
     /* ---------- Hạt và tên lửa ---------- */
     function hat(x, y, vx, vy, mau, o) {
       o = o || {};
-      if (parts.length > 2500) return;
+      if (parts.length > capHat()) return;
+      if (nhe && o.tx == null && !o.sang && Math.random() < 0.45) return; // chùm thưa đều thay vì bị cắt cụt khi chạm trần
       var life = o.life || rand(1.2, 1.9);
       parts.push({ x: x, y: y, vx: vx, vy: vy, mau: mau, life: life, max: life, size: o.size || rand(2, 3.2),
         drag: o.drag || 0.975, g: o.g != null ? o.g : 90, nhay: o.nhay, tx: o.tx, ty: o.ty, sang: o.sang });
     }
 
     function ban(x, y, kieu) {
-      if (!W) return;
+      if (!W || document.hidden) return; // tab ẩn thì không dồn tên lửa chờ bắn
       x = x == null ? rand(W * 0.1, W * 0.9) : x;
       y = y == null ? rand(H * 0.1, H * 0.45) : y;
       var sx = x + rand(-W * 0.06, W * 0.06);
@@ -116,7 +120,7 @@
 
     // Các hạt bay tụ lại thành chữ (lấy mẫu điểm ảnh của chữ vẽ trên canvas phụ)
     function chuHat(text) {
-      var fs = Math.min(W * 0.26, H * 0.32, 280), c = document.createElement('canvas'), k = c.getContext('2d'), buoc = Math.max(4, Math.round(fs / 42));
+      var fs = Math.min(W * 0.26, H * 0.32, 280), c = document.createElement('canvas'), k = c.getContext('2d'), buoc = Math.max(nhe ? 7 : 4, Math.round(fs / (nhe ? 26 : 42)));
       var font = '900 ' + fs + 'px "Be Vietnam Pro", system-ui, sans-serif', cx = W / 2, cy = H * 0.3;
       k.font = font;
       // Chỉ vẽ và đọc khung quanh chữ, không đọc cả màn hình
@@ -139,12 +143,12 @@
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = 'rgba(5,2,14,0.2)'; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
-      if (!demDang && (auto -= dt) <= 0) { ban(); if (Math.random() < 0.3) ban(); auto = rand(0.35, 1.1); }
+      if (!demDang && (auto -= dt) <= 0) { ban(); if (!nhe && Math.random() < 0.3) ban(); auto = nhe ? rand(0.9, 1.8) : rand(0.35, 1.1); }
       for (var i = rockets.length - 1; i >= 0; i--) {
         var r = rockets[i]; r.t += dt;
         var k = Math.min(1, r.t / r.dur), e = 1 - Math.pow(1 - k, 2);
         r.x = r.sx + (r.tx - r.sx) * e; r.y = r.sy + (r.ty - r.sy) * e;
-        hat(r.x, r.y, rand(-15, 15), rand(20, 60), '#ffcf8a', { life: 0.45, size: 1.5, g: 40 });
+        if (!nhe || Math.random() < 0.35) hat(r.x, r.y, rand(-15, 15), rand(20, 60), '#ffcf8a', { life: 0.45, size: 1.5, g: 40 });
         ctx.fillStyle = '#fff3c4'; ctx.fillRect(r.x - 1.5, r.y - 1.5, 3, 3);
         if (k >= 1) { rockets.splice(i, 1); no(r); }
       }
@@ -190,13 +194,13 @@
     function manKet() {
       hienChu('chuc', [h('b', null, 'Chúc Mừng Năm Mới'), h('span', null, 'Xuân Đinh Mùi 2027')]);
       chuHat('2027');
-      for (var i = 0; i < 32; i++) henGio(function () { ban(null, null, pick(KIEU)); }, rand(0, 4200));
+      for (var i = 0; i < (nhe ? 12 : 32); i++) henGio(function () { ban(null, null, pick(KIEU)); }, rand(0, 4200));
       henGio(function () { demDang = false; nutDem.disabled = false; }, 4500);
       try { if (navigator.vibrate) navigator.vibrate([80, 60, 80, 60, 200]); } catch (e) { /* bỏ qua */ }
     }
 
     function doiCo() {
-      W = innerWidth; H = innerHeight;
+      W = innerWidth; H = innerHeight; dpr = nhe ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#05020e'; ctx.fillRect(0, 0, W, H);
