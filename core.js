@@ -4,10 +4,6 @@
   var KEY = 'lixi-tet-v1';
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
-  var DEFAULT_PLAYERS = [
-    { name: 'Ông', kid: false }, { name: 'Bà', kid: false }, { name: 'Bố', kid: false }, { name: 'Mẹ', kid: false },
-    { name: 'Cô Lan', kid: false }, { name: 'Anh Tú', kid: false }, { name: 'Bé Na', kid: true }, { name: 'Bé Bin', kid: true }
-  ];
   var DEFAULT_TIERS = [
     { amount: 10000, weight: 30 }, { amount: 20000, weight: 30 }, { amount: 50000, weight: 24 },
     { amount: 100000, weight: 10 }, { amount: 200000, weight: 5 }, { amount: 500000, weight: 1 }
@@ -18,14 +14,16 @@
 
   var LX = window.LX = {
     games: [],
-    cfg: saved.cfg || { players: clone(DEFAULT_PLAYERS), tiers: clone(DEFAULT_TIERS), kidFloor: 20000, sample: true, mod: {} },
+    cfg: saved.cfg || { players: [], tiers: clone(DEFAULT_TIERS), kidFloor: 20000, mod: {} },
     ledger: saved.ledger || [],
     states: saved.states || {},
-    DEFAULT_PLAYERS: DEFAULT_PLAYERS,
     DEFAULT_TIERS: DEFAULT_TIERS,
     clone: clone
   };
   if (!LX.cfg.mod) LX.cfg.mod = {};
+  // Bản cũ tạo sẵn 8 người chơi mẫu; ai chưa từng sửa danh sách đó thì xoá đi để tự nhập.
+  if (LX.cfg.sample) { LX.cfg.players = []; LX.states = {}; }
+  delete LX.cfg.sample;
 
   LX.save = function () {
     try { localStorage.setItem(KEY, JSON.stringify({ cfg: LX.cfg, ledger: LX.ledger, states: LX.states })); } catch (e) { /* bộ nhớ trình duyệt bị chặn: vẫn chơi bình thường */ }
